@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  custom-http-server:
+    build: .
+    ports:
+      - "42069:42069"
+    container_name: custom-http-server
+    restart: unless-stopped
+    environment:
+      - PORT=42069
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--quiet",
+          "--tries=1",
+          "--spider",
+          "http://localhost:42069/",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

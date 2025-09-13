@@ -1,3 +1,5 @@
+// Package headers provides HTTP header parsing and manipulation functionality.
+// It implements RFC 7230 compliant header field parsing and storage.
 package headers
 
 import (
@@ -44,6 +46,8 @@ func parseHeader(fieldLine []byte) (string, string, error) {
 	return string(name), string(value), nil
 }
 
+// Headers represents a collection of HTTP headers.
+// Headers are stored in lowercase for case-insensitive access.
 type Headers struct {
 	headers map[string]string
 }
@@ -66,6 +70,16 @@ func (h *Headers) Set(name, value string) {
 	}else {
 		h.headers[name] = value
 	}
+}
+
+func (h *Headers) Replace(name, value string) {
+	name = strings.ToLower(name)
+	h.headers[name] = value
+}
+
+func (h *Headers) Delete(name string) {
+	name = strings.ToLower(name)
+	delete(h.headers, name)
 }
 
 func (h *Headers) ForEach(cb func(n, v string)) {

@@ -1,3 +1,5 @@
+// Package request provides HTTP request parsing functionality.
+// It implements a state machine-based parser for HTTP/1.1 requests from raw TCP data.
 package request
 
 import (
@@ -5,25 +7,28 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 
 	"github.com/Pozniak-Max/custom_http/httpfromtcp/internal/headers"
 )
 
+// RequestLine represents the first line of an HTTP request.
 type RequestLine struct {
-	HttpVersion   string
-	RequestTarget string
-	Method        string
+	HttpVersion   string // HTTP version (e.g., "1.1")
+	RequestTarget string // Request target (e.g., "/path")
+	Method        string // HTTP method (e.g., "GET", "POST")
 }
 
+// Request represents a parsed HTTP request.
 type Request struct {
 	RequestLine RequestLine
-	Headers *headers.Headers
-	state parserState
-	Body string
+	Headers     *headers.Headers
+	state       parserState
+	Body        string
 }
 
 func getInt(headers *headers.Headers, name string, defaultValue int) int {
-	valueStr, exists := headers.Get(name)
+	valueStr, exists := headers.Get(strings.ToLower(name))
 	if !exists {
 		return defaultValue
 	}
@@ -88,9 +93,7 @@ func (r *Request) parse(data []byte) (int, error) {
 	outer:
 		for {
 			currentData := data[read:]
-			if len(currentData) == 0 {
-				break outer
-			}
+			
 			switch r.state {
 
 			case StateError:
@@ -161,16 +164,19 @@ func RequestFromReader(reader io.Reader) (*Request, error) {
 	for !request.done() {
 		n, err := reader.Read(buf[bufLen:])
 		if err != nil {
+			
 			return nil, err
 		}
 		bufLen += n
 		readN, err := request.parse(buf[:bufLen])
 		if err != nil {
+			
 			return nil, err
 		}
 		copy(buf, buf[readN:bufLen])
 		bufLen -= readN
 
 	}
+	
 	return request, nil
 }
